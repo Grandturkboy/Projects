@@ -39,7 +39,7 @@ speed = gui.add_slider(simCard, "Speed", 0, 10, 1, 1)
 speedExponent = gui.add_slider(simCard, "Speed exponent", 0, 10, 1, 1)
 algos = ["Backtracer", "Prims", "Ellers", "Kruskals", "AldousBroder", "Wilsons", "FractalDivision", "HuntAndKill", "GrowingTree", "Sidewinder", "BinaryTree"]
 algo_sl = gui.add_slider(simCard, "", 0, len(algos) - 1, 0, 1)
-GTOpt_sl = gui.add_slider(simCard, "GT mode:", 0, 3, 0, 1)
+GTOpt_sl = gui.add_slider(simCard, "GT mode:", 0, 5, 0, 1)
 counter_lb = gui.add_label(simCard, "Counter:")
 functionPerSec = gui.add_label(simCard, "Func/sec:")
 elapsed = gui.add_label(simCard, "Elapsed:")
@@ -536,11 +536,11 @@ class GrowingTree:
         if self.cells:
             if GTOpt_sl.value == 0:
                 cellInd = random.randint(0, len(self.cells) - 1)
-            elif GTOpt_sl.value == 1:
+            elif GTOpt_sl.value == 1 or GTOpt_sl.value == 4:
                 cellInd = 0
             elif GTOpt_sl.value == 2:
                 cellInd = -1
-            elif GTOpt_sl.value == 3:
+            elif GTOpt_sl.value == 3 or GTOpt_sl.value == 5:
                 cellInd = (len(self.cells)-1) // 2
 
             cell = self.cells[cellInd]
@@ -551,8 +551,11 @@ class GrowingTree:
                 self.cells.append([cell[0] + xOff, cell[1] + yOff, d])
             else:
                 self.maze.carvePath(cell[0], cell[1], cell[2], 2)
-                self.cells[cellInd], self.cells[-1] = self.cells[-1], self.cells[cellInd]
-                self.cells.pop()
+                if GTOpt_sl.value == 4 or GTOpt_sl.value == 5:
+                    self.cells.pop(cellInd)
+                else:
+                    self.cells[cellInd], self.cells[-1] = self.cells[-1], self.cells[cellInd]
+                    self.cells.pop()
         else:
             self.running = False
 
@@ -700,11 +703,15 @@ def logic():
         if GTOpt_sl.value == 0:
             GTOpt_sl.label = "GT mode: random"
         elif GTOpt_sl.value == 1:
-            GTOpt_sl.label = "GT mode: oldest"
+            GTOpt_sl.label = "GT mode: fakeOldest"
         elif GTOpt_sl.value == 2:
             GTOpt_sl.label = "GT mode: youngest"
         elif GTOpt_sl.value == 3:
-            GTOpt_sl.label = "GT mode: middle"
+            GTOpt_sl.label = "GT mode: fakeMiddle"
+        elif GTOpt_sl.value == 4:
+            GTOpt_sl.label = "GT mode: trueOldest"
+        elif GTOpt_sl.value == 5:
+            GTOpt_sl.label = "GT mode: trueMiddle"
 
 def drawWin():
     canvas = pygame.Rect(SIDEBAR, 0, WIDTH - SIDEBAR, HEIGHT)
